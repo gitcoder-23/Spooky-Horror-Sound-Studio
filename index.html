@@ -1,0 +1,2074 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Spooky Horror Sound Studio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            fontFamily: { sans: ["Inter", "sans-serif"] },
+            colors: {
+              obsidian: "#070709",
+              surface: "#0f1014",
+              surfaceElevated: "#15171d",
+              crimson: "#a81c28",
+              crimsonBright: "#dc2626",
+              slateCold: "#b8c4cc",
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      body {
+        background-color: #070709;
+        color: #e5e9ed;
+        font-family: "Inter", sans-serif;
+        overflow-x: hidden;
+      }
+      /* Subtle film grain texture overlay */
+      .grain-overlay {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 50;
+        opacity: 0.045;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      }
+      /* Ambient vignette */
+      .vignette {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 40;
+        background: radial-gradient(
+          circle at center,
+          transparent 48%,
+          rgba(0, 0, 0, 0.78) 100%
+        );
+      }
+      /* Custom eerie sliders */
+      input[type="range"] {
+        -webkit-appearance: none;
+        appearance: none;
+        background: #1d2028;
+        height: 6px;
+        border-radius: 9999px;
+        outline: none;
+        cursor: pointer;
+      }
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 16px;
+        height: 16px;
+        border-radius: 9999px;
+        background: #b8c4cc;
+        border: 2px solid #070709;
+        box-shadow: 0 0 10px rgba(184, 196, 204, 0.35);
+        transition:
+          transform 0.12s ease,
+          background-color 0.15s ease,
+          box-shadow 0.15s ease;
+      }
+      input[type="range"]:hover::-webkit-slider-thumb {
+        transform: scale(1.15);
+        background: #ffffff;
+      }
+      input[type="range"].crimson-slider::-webkit-slider-thumb {
+        background: #a81c28;
+        box-shadow: 0 0 12px rgba(168, 28, 40, 0.75);
+      }
+      input[type="range"].crimson-slider:hover::-webkit-slider-thumb {
+        background: #dc2626;
+        box-shadow: 0 0 16px rgba(220, 38, 38, 0.9);
+      }
+      input[type="range"]::-moz-range-thumb {
+        width: 16px;
+        height: 16px;
+        border-radius: 9999px;
+        background: #b8c4cc;
+        border: 2px solid #070709;
+        box-shadow: 0 0 10px rgba(184, 196, 204, 0.35);
+        cursor: pointer;
+      }
+      input[type="range"].crimson-slider::-moz-range-thumb {
+        background: #a81c28;
+        box-shadow: 0 0 12px rgba(168, 28, 40, 0.75);
+      }
+      @keyframes pulseSlow {
+        0%,
+        100% {
+          opacity: 0.45;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 1;
+          transform: scale(1.18);
+        }
+      }
+      .pulse-dot-active {
+        animation: pulseSlow 1.8s ease-in-out infinite;
+      }
+      .card-active {
+        border-color: rgba(168, 28, 40, 0.65);
+        box-shadow:
+          0 0 24px rgba(168, 28, 40, 0.14),
+          inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      }
+      .sfx-pad:active {
+        transform: scale(0.96);
+        box-shadow: 0 0 24px rgba(220, 38, 38, 0.65);
+        border-color: #dc2626;
+      }
+      .sfx-flash {
+        animation: flashRed 0.38s ease-out;
+      }
+      @keyframes flashRed {
+        0% {
+          background-color: rgba(168, 28, 40, 0.55);
+          border-color: #ef4444;
+          box-shadow: 0 0 28px rgba(220, 38, 38, 0.65);
+        }
+        100% {
+          background-color: #15171d;
+        }
+      }
+      .master-glow {
+        box-shadow: 0 0 26px rgba(168, 28, 40, 0.45);
+      }
+    </style>
+  </head>
+  <body
+    class="min-h-screen antialiased selection:bg-crimson selection:text-white"
+  >
+    <div class="grain-overlay"></div>
+    <div class="vignette"></div>
+
+    <main
+      class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6"
+    >
+      <!-- HEADER & VISUALIZER -->
+      <header
+        class="bg-surface border border-white/10 rounded-2xl p-5 sm:p-6 shadow-2xl space-y-5"
+      >
+        <div
+          class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4"
+        >
+          <div class="space-y-1">
+            <div class="flex items-center gap-2.5">
+              <span
+                id="statusDot"
+                class="inline-block w-2.5 h-2.5 rounded-full bg-zinc-600 transition-colors duration-300"
+              ></span>
+              <h1
+                class="text-2xl sm:text-3xl font-bold tracking-tight text-white"
+              >
+                Spooky Horror <span class="text-crimson">Sound Studio</span>
+              </h1>
+            </div>
+            <p class="text-xs sm:text-sm text-slateCold/75">
+              100% Procedural Web Audio Synthesizer &bull; YouTube Ambience
+              &amp; SFX Engine &bull; Offline 16-bit WAV Export
+            </p>
+          </div>
+
+          <!-- Master Controls -->
+          <div class="flex flex-wrap items-center gap-4">
+            <div
+              class="flex items-center gap-3 bg-surfaceElevated border border-white/10 rounded-xl px-3.5 py-2"
+            >
+              <span
+                class="text-xs font-medium uppercase tracking-wider text-slateCold/80"
+                >Master</span
+              >
+              <input
+                id="masterVolume"
+                type="range"
+                min="0"
+                max="100"
+                value="75"
+                class="w-24 sm:w-32 crimson-slider"
+              />
+              <span
+                id="masterVal"
+                class="text-xs font-mono text-slateCold w-9 text-right"
+                >75%</span
+              >
+            </div>
+
+            <button
+              id="playStopBtn"
+              class="flex items-center gap-2.5 px-6 py-3 rounded-xl font-semibold text-sm tracking-wide uppercase transition-all duration-200 bg-crimson hover:bg-red-700 text-white border border-red-400/30 master-glow cursor-pointer"
+            >
+              <span id="playIcon">
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+              </span>
+              <span id="playStopLabel">Play Audio</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Real-Time Waveform / Oscilloscope Visualizer -->
+        <div
+          class="relative rounded-xl overflow-hidden border border-white/10 bg-[#050507] h-28 sm:h-36"
+        >
+          <canvas id="visualizerCanvas" class="w-full h-full block"></canvas>
+          <div
+            class="absolute top-2.5 left-3.5 flex items-center gap-2 pointer-events-none"
+          >
+            <span
+              class="text-[10px] uppercase tracking-widest font-semibold text-slateCold/55"
+              >Stereo Oscilloscope</span
+            >
+            <span
+              id="audioStateBadge"
+              class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-slateCold/70"
+              >Standby</span
+            >
+          </div>
+        </div>
+      </header>
+
+      <!-- QUICK SCENE PRESETS -->
+      <section class="bg-surface border border-white/10 rounded-2xl p-4 sm:p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+          <span
+            class="text-xs font-semibold uppercase tracking-widest text-slateCold/70 shrink-0"
+            >Scene Presets:</span
+          >
+          <div class="flex flex-wrap gap-2">
+            <button
+              data-preset="pureDread"
+              class="preset-btn px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium border border-white/10 bg-surfaceElevated hover:border-crimson/70 hover:text-white text-slateCold transition cursor-pointer"
+            >
+              Pure Dread
+            </button>
+            <button
+              data-preset="route117"
+              class="preset-btn px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium border border-white/10 bg-surfaceElevated hover:border-crimson/70 hover:text-white text-slateCold transition cursor-pointer"
+            >
+              Route 117 Bus
+            </button>
+            <button
+              data-preset="flat402"
+              class="preset-btn px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium border border-white/10 bg-surfaceElevated hover:border-crimson/70 hover:text-white text-slateCold transition cursor-pointer"
+            >
+              Flat 402 Night
+            </button>
+            <button
+              data-preset="fullNightmare"
+              class="preset-btn px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium border border-white/10 bg-surfaceElevated hover:border-crimson/70 hover:text-white text-slateCold transition cursor-pointer"
+            >
+              Full Nightmare
+            </button>
+            <button
+              data-preset="reset"
+              class="preset-btn px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium border border-white/10 bg-zinc-900 hover:border-slateCold/50 hover:text-white text-zinc-400 transition cursor-pointer"
+            >
+              Silence / Reset
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- CORE CONTINUOUS HORROR LAYERS -->
+      <section class="space-y-3">
+        <div class="flex items-center justify-between px-1">
+          <h2
+            class="text-sm font-semibold uppercase tracking-widest text-slateCold"
+          >
+            Continuous Ambience Layers
+          </h2>
+          <span class="text-xs text-slateCold/55"
+            >Toggle &amp; blend layers for custom tension</span
+          >
+        </div>
+        <div
+          id="layersGrid"
+          class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
+        >
+          <!-- Populated dynamically via JS -->
+        </div>
+      </section>
+
+      <!-- GLOBAL ATMOSPHERE & ONE-SHOT SFX -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Global Atmosphere Controls -->
+        <section
+          class="lg:col-span-5 bg-surface border border-white/10 rounded-2xl p-5 space-y-5"
+        >
+          <div class="space-y-1">
+            <h2
+              class="text-sm font-semibold uppercase tracking-widest text-slateCold"
+            >
+              Global Atmosphere
+            </h2>
+            <p class="text-xs text-slateCold/60">
+              Shape room depth, cavernous echo, and overall darkness.
+            </p>
+          </div>
+
+          <div class="space-y-4">
+            <div
+              class="bg-surfaceElevated border border-white/10 rounded-xl p-4 space-y-2.5"
+            >
+              <div class="flex items-center justify-between">
+                <label for="reverbWet" class="text-sm font-medium text-white"
+                  >Dark Reverb (Wet / Dry)</label
+                >
+                <span id="reverbVal" class="text-xs font-mono text-slateCold"
+                  >45%</span
+                >
+              </div>
+              <input
+                id="reverbWet"
+                type="range"
+                min="0"
+                max="100"
+                value="45"
+                class="w-full"
+              />
+              <p class="text-[11px] text-slateCold/55">
+                Procedural cavernous stereo impulse response.
+              </p>
+            </div>
+
+            <div
+              class="bg-surfaceElevated border border-white/10 rounded-xl p-4 space-y-2.5"
+            >
+              <div class="flex items-center justify-between">
+                <label
+                  for="intensityMacro"
+                  class="text-sm font-medium text-white"
+                  >Horror Intensity / Darkness</label
+                >
+                <span
+                  id="intensityVal"
+                  class="text-xs font-mono text-crimsonBright"
+                  >60%</span
+                >
+              </div>
+              <input
+                id="intensityMacro"
+                type="range"
+                min="0"
+                max="100"
+                value="60"
+                class="w-full crimson-slider"
+              />
+              <p class="text-[11px] text-slateCold/55">
+                Scales filter cutoff, dissonance depth, and sub warmth together.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- One-Shot Horror SFX Trigger Pads -->
+        <section
+          class="lg:col-span-7 bg-surface border border-white/10 rounded-2xl p-5 space-y-4"
+        >
+          <div class="space-y-1">
+            <h2
+              class="text-sm font-semibold uppercase tracking-widest text-slateCold"
+            >
+              One-Shot Scare SFX Pads
+            </h2>
+            <p class="text-xs text-slateCold/60">
+              Tap to trigger instant horror effects anytime—even when ambience
+              is paused.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <button
+              data-sfx="sting"
+              class="sfx-pad bg-surfaceElevated border border-white/10 hover:border-crimson/80 rounded-xl p-4 text-left transition cursor-pointer group"
+            >
+              <div
+                class="text-xs uppercase tracking-wider text-crimson font-semibold mb-1"
+              >
+                01 &bull; Sting
+              </div>
+              <div
+                class="text-sm font-semibold text-white group-hover:text-red-100"
+              >
+                Jump-Scare Sting
+              </div>
+              <div class="text-[11px] text-slateCold/55 mt-1">
+                Metallic chord + sub slam
+              </div>
+            </button>
+
+            <button
+              data-sfx="door"
+              class="sfx-pad bg-surfaceElevated border border-white/10 hover:border-crimson/80 rounded-xl p-4 text-left transition cursor-pointer group"
+            >
+              <div
+                class="text-xs uppercase tracking-wider text-crimson font-semibold mb-1"
+              >
+                02 &bull; Creak
+              </div>
+              <div
+                class="text-sm font-semibold text-white group-hover:text-red-100"
+              >
+                Rusted Door Groan
+              </div>
+              <div class="text-[11px] text-slateCold/55 mt-1">
+                Slow descending iron creak
+              </div>
+            </button>
+
+            <button
+              data-sfx="brakes"
+              class="sfx-pad bg-surfaceElevated border border-white/10 hover:border-crimson/80 rounded-xl p-4 text-left transition cursor-pointer group"
+            >
+              <div
+                class="text-xs uppercase tracking-wider text-crimson font-semibold mb-1"
+              >
+                03 &bull; Screech
+              </div>
+              <div
+                class="text-sm font-semibold text-white group-hover:text-red-100"
+              >
+                Screeching Brakes
+              </div>
+              <div class="text-[11px] text-slateCold/55 mt-1">
+                High metallic sweep
+              </div>
+            </button>
+
+            <button
+              data-sfx="footstep"
+              class="sfx-pad bg-surfaceElevated border border-white/10 hover:border-crimson/80 rounded-xl p-4 text-left transition cursor-pointer group"
+            >
+              <div
+                class="text-xs uppercase tracking-wider text-crimson font-semibold mb-1"
+              >
+                04 &bull; Step
+              </div>
+              <div
+                class="text-sm font-semibold text-white group-hover:text-red-100"
+              >
+                Wet Footstep
+              </div>
+              <div class="text-[11px] text-slateCold/55 mt-1">
+                Damp muddy "Chhap…"
+              </div>
+            </button>
+
+            <button
+              data-sfx="whisper"
+              class="sfx-pad bg-surfaceElevated border border-white/10 hover:border-crimson/80 rounded-xl p-4 text-left transition cursor-pointer group"
+            >
+              <div
+                class="text-xs uppercase tracking-wider text-crimson font-semibold mb-1"
+              >
+                05 &bull; Breath
+              </div>
+              <div
+                class="text-sm font-semibold text-white group-hover:text-red-100"
+              >
+                Ghostly Whisper
+              </div>
+              <div class="text-[11px] text-slateCold/55 mt-1">
+                Formant airy burst
+              </div>
+            </button>
+
+            <button
+              data-sfx="boom"
+              class="sfx-pad bg-surfaceElevated border border-white/10 hover:border-crimson/80 rounded-xl p-4 text-left transition cursor-pointer group"
+            >
+              <div
+                class="text-xs uppercase tracking-wider text-crimson font-semibold mb-1"
+              >
+                06 &bull; Impact
+              </div>
+              <div
+                class="text-sm font-semibold text-white group-hover:text-red-100"
+              >
+                Deep Sub Boom
+              </div>
+              <div class="text-[11px] text-slateCold/55 mt-1">
+                Trailer horror braam
+              </div>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- WAV AUDIO EXPORT PANEL -->
+      <section class="bg-surface border border-white/10 rounded-2xl p-5 sm:p-6">
+        <div
+          class="flex flex-col md:flex-row md:items-center md:justify-between gap-5"
+        >
+          <div class="space-y-1.5">
+            <h2
+              class="text-base font-semibold text-white flex items-center gap-2"
+            >
+              <span>Export Background Audio (.WAV)</span>
+              <span
+                class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-crimson/20 text-red-300 border border-crimson/40"
+                >16-bit PCM Stereo</span
+              >
+            </h2>
+            <p class="text-xs text-slateCold/70">
+              Renders your exact active mix offline via
+              <code class="text-slateCold font-mono">OfflineAudioContext</code>
+              for direct import into YouTube video editors.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <!-- Duration selector -->
+            <div
+              class="flex items-center bg-surfaceElevated border border-white/10 rounded-xl p-1"
+              role="group"
+              aria-label="Export Duration"
+            >
+              <button
+                data-dur="10"
+                class="dur-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-crimson text-white cursor-pointer transition"
+              >
+                10s
+              </button>
+              <button
+                data-dur="30"
+                class="dur-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slateCold hover:text-white cursor-pointer transition"
+              >
+                30s
+              </button>
+              <button
+                data-dur="60"
+                class="dur-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slateCold hover:text-white cursor-pointer transition"
+              >
+                60s
+              </button>
+            </div>
+
+            <!-- Random scare SFX toggle -->
+            <label
+              class="flex items-center gap-2 bg-surfaceElevated border border-white/10 rounded-xl px-3.5 py-2 cursor-pointer select-none"
+            >
+              <input
+                id="includeRandomSfx"
+                type="checkbox"
+                checked
+                class="accent-crimson w-4 h-4 rounded"
+              />
+              <span class="text-xs text-slateCold"
+                >Include Random Scare SFX</span
+              >
+            </label>
+
+            <!-- Download Button -->
+            <button
+              id="exportWavBtn"
+              class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-obsidian hover:bg-slateCold font-semibold text-sm transition cursor-pointer"
+            >
+              <svg
+                class="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"
+                />
+              </svg>
+              <span id="exportBtnLabel">Download WAV Audio</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Render status & fallback link -->
+        <div
+          id="exportStatusWrap"
+          class="hidden mt-4 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3"
+        >
+          <div class="flex items-center gap-2.5">
+            <span
+              id="exportSpinner"
+              class="w-3.5 h-3.5 rounded-full border-2 border-crimson border-t-transparent animate-spin"
+            ></span>
+            <span id="exportStatusText" class="text-xs text-slateCold"
+              >Rendering audio offline…</span
+            >
+          </div>
+          <a
+            id="downloadFallbackLink"
+            href="#"
+            download="spooky-horror-mix.wav"
+            class="hidden text-xs font-medium text-red-400 hover:text-red-300 underline"
+          >
+            Click here if download did not start automatically
+          </a>
+        </div>
+      </section>
+
+      <footer class="text-center text-[11px] text-slateCold/40 pb-4">
+        Spooky Horror Sound Studio &bull; Zero External Audio Files &bull; Safe
+        Local Browser Synthesis
+      </footer>
+    </main>
+
+    <script>
+      (() => {
+        // ============================================================
+        // STATE & CONFIGURATION
+        // ============================================================
+        const LAYERS_CONFIG = [
+          {
+            id: "subDrone",
+            name: "Sub-Bass Dread Drone",
+            desc: "Detuned low oscillators (~36–55 Hz) with sweeping resonant LPF.",
+            defaultOn: true,
+            defaultVol: 65,
+          },
+          {
+            id: "wind",
+            name: "Ghostly Wind Howl",
+            desc: "Stereo sweeping bandpass noise mimicking hollow freezing corridors.",
+            defaultOn: true,
+            defaultVol: 48,
+          },
+          {
+            id: "bowed",
+            name: "Eerie Bowed Tension",
+            desc: "Dissonant tritone & minor-second cluster with slow swelling modulation.",
+            defaultOn: false,
+            defaultVol: 40,
+          },
+          {
+            id: "tubelight",
+            name: "Flickering Tubelight Buzz",
+            desc: "Harsh 50/100/150 Hz electrical hum with intermittent dropouts.",
+            defaultOn: false,
+            defaultVol: 35,
+          },
+          {
+            id: "heartbeat",
+            name: "Pounding Heartbeat",
+            desc: 'Synthesized low-frequency "lub-dub" thump with adjustable BPM.',
+            defaultOn: true,
+            defaultVol: 55,
+            hasBpm: true,
+          },
+          {
+            id: "drips",
+            name: "Dark Water Drips",
+            desc: "Randomized stereo resonant pitch-drop water droplets in darkness.",
+            defaultOn: true,
+            defaultVol: 45,
+          },
+        ];
+
+        const PRESETS = {
+          pureDread: {
+            label: "Pure Dread",
+            reverb: 55,
+            intensity: 65,
+            bpm: 58,
+            layers: {
+              subDrone: { on: true, vol: 75 },
+              wind: { on: true, vol: 52 },
+              bowed: { on: false, vol: 35 },
+              tubelight: { on: false, vol: 20 },
+              heartbeat: { on: true, vol: 60 },
+              drips: { on: true, vol: 50 },
+            },
+          },
+          route117: {
+            label: "Route 117 Bus",
+            reverb: 48,
+            intensity: 70,
+            bpm: 64,
+            layers: {
+              subDrone: { on: true, vol: 68 },
+              wind: { on: true, vol: 62 },
+              bowed: { on: false, vol: 30 },
+              tubelight: { on: true, vol: 42 },
+              heartbeat: { on: false, vol: 45 },
+              drips: { on: true, vol: 55 },
+            },
+          },
+          flat402: {
+            label: "Flat 402 Night",
+            reverb: 60,
+            intensity: 58,
+            bpm: 54,
+            layers: {
+              subDrone: { on: true, vol: 52 },
+              wind: { on: false, vol: 25 },
+              bowed: { on: true, vol: 56 },
+              tubelight: { on: false, vol: 18 },
+              heartbeat: { on: true, vol: 58 },
+              drips: { on: false, vol: 30 },
+            },
+          },
+          fullNightmare: {
+            label: "Full Nightmare",
+            reverb: 68,
+            intensity: 92,
+            bpm: 108,
+            layers: {
+              subDrone: { on: true, vol: 88 },
+              wind: { on: true, vol: 68 },
+              bowed: { on: true, vol: 72 },
+              tubelight: { on: true, vol: 50 },
+              heartbeat: { on: true, vol: 82 },
+              drips: { on: true, vol: 45 },
+            },
+          },
+          reset: {
+            label: "Silence / Reset",
+            reverb: 30,
+            intensity: 40,
+            bpm: 60,
+            layers: {
+              subDrone: { on: false, vol: 0 },
+              wind: { on: false, vol: 0 },
+              bowed: { on: false, vol: 0 },
+              tubelight: { on: false, vol: 0 },
+              heartbeat: { on: false, vol: 0 },
+              drips: { on: false, vol: 0 },
+            },
+          },
+        };
+
+        const state = {
+          isPlaying: false,
+          masterVol: 0.75,
+          reverbWet: 0.45,
+          intensity: 0.6,
+          heartbeatBpm: 62,
+          exportDuration: 10,
+          layers: {},
+        };
+
+        LAYERS_CONFIG.forEach((l) => {
+          state.layers[l.id] = { on: l.defaultOn, vol: l.defaultVol / 100 };
+        });
+
+        // ============================================================
+        // AUDIO ENGINE (REAL-TIME)
+        // ============================================================
+        let audioCtx = null;
+        let masterGain = null;
+        let dryGain = null;
+        let wetGain = null;
+        let convolver = null;
+        let analyserL = null;
+        let analyserR = null;
+        let splitter = null;
+        let mixBus = null;
+        let ambientNodes = null;
+        let activeTimers = [];
+        let rafId = null;
+
+        function createNoiseBuffer(ctx, seconds = 4, type = "pink") {
+          const len = Math.floor(ctx.sampleRate * seconds);
+          const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+          for (let ch = 0; ch < 2; ch++) {
+            const data = buf.getChannelData(ch);
+            let b0 = 0,
+              b1 = 0,
+              b2 = 0,
+              b3 = 0,
+              b4 = 0,
+              b5 = 0,
+              b6 = 0;
+            for (let i = 0; i < len; i++) {
+              const white = Math.random() * 2 - 1;
+              if (type === "white") {
+                data[i] = white * 0.6;
+              } else {
+                b0 = 0.99886 * b0 + white * 0.0555179;
+                b1 = 0.99332 * b1 + white * 0.0750759;
+                b2 = 0.969 * b2 + white * 0.153852;
+                b3 = 0.8665 * b3 + white * 0.3104856;
+                b4 = 0.55 * b4 + white * 0.5329522;
+                b5 = -0.7616 * b5 - white * 0.016898;
+                data[i] =
+                  (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.055;
+                b6 = white * 0.115926;
+              }
+            }
+          }
+          return buf;
+        }
+
+        function createImpulseResponse(ctx, duration = 3.6, decay = 2.9) {
+          const len = Math.floor(ctx.sampleRate * duration);
+          const ir = ctx.createBuffer(2, len, ctx.sampleRate);
+          for (let ch = 0; ch < 2; ch++) {
+            const channel = ir.getChannelData(ch);
+            let last = 0;
+            for (let i = 0; i < len; i++) {
+              const t = i / len;
+              // Slightly darkened cavernous tail
+              const raw = (Math.random() * 2 - 1) * Math.pow(1 - t, decay);
+              last = last * 0.35 + raw * 0.65;
+              channel[i] = last;
+            }
+          }
+          return ir;
+        }
+
+        function ensureAudioContext() {
+          if (!audioCtx) {
+            const AudioContextClass =
+              window.AudioContext || window.webkitAudioContext;
+            audioCtx = new AudioContextClass();
+
+            mixBus = audioCtx.createGain();
+            dryGain = audioCtx.createGain();
+            wetGain = audioCtx.createGain();
+            convolver = audioCtx.createConvolver();
+            convolver.buffer = createImpulseResponse(audioCtx, 3.8, 2.7);
+
+            masterGain = audioCtx.createGain();
+            masterGain.gain.value = state.masterVol;
+
+            // Subtle soft limiter / compressor to protect ears & speakers
+            const compressor = audioCtx.createDynamicsCompressor();
+            compressor.threshold.value = -10;
+            compressor.knee.value = 18;
+            compressor.ratio.value = 6;
+            compressor.attack.value = 0.005;
+            compressor.release.value = 0.18;
+
+            splitter = audioCtx.createChannelSplitter(2);
+            analyserL = audioCtx.createAnalyser();
+            analyserR = audioCtx.createAnalyser();
+            analyserL.fftSize = 1024;
+            analyserR.fftSize = 1024;
+
+            mixBus.connect(dryGain);
+            mixBus.connect(convolver);
+            convolver.connect(wetGain);
+
+            dryGain.connect(compressor);
+            wetGain.connect(compressor);
+            compressor.connect(masterGain);
+            masterGain.connect(audioCtx.destination);
+
+            masterGain.connect(splitter);
+            splitter.connect(analyserL, 0);
+            splitter.connect(analyserR, 1);
+
+            updateReverbGains();
+            startVisualizer();
+          }
+          if (audioCtx.state === "suspended") {
+            audioCtx.resume();
+          }
+          return audioCtx;
+        }
+
+        function updateReverbGains() {
+          if (!dryGain || !wetGain || !audioCtx) return;
+          const now = audioCtx.currentTime;
+          dryGain.gain.setTargetAtTime(1 - state.reverbWet * 0.45, now, 0.05);
+          wetGain.gain.setTargetAtTime(state.reverbWet * 0.9, now, 0.05);
+        }
+
+        function updateLayerGain(id) {
+          if (!ambientNodes || !ambientNodes.gains[id] || !audioCtx) return;
+          const target = state.layers[id].on ? state.layers[id].vol : 0;
+          ambientNodes.gains[id].gain.setTargetAtTime(
+            target,
+            audioCtx.currentTime,
+            0.06,
+          );
+        }
+
+        function updateIntensity() {
+          if (!ambientNodes || !audioCtx) return;
+          const now = audioCtx.currentTime;
+          const intensity = state.intensity; // 0..1
+          if (ambientNodes.droneFilter) {
+            ambientNodes.droneFilter.frequency.setTargetAtTime(
+              65 + intensity * 140,
+              now,
+              0.12,
+            );
+            ambientNodes.droneFilter.Q.setTargetAtTime(
+              2.5 + intensity * 5.5,
+              now,
+              0.12,
+            );
+          }
+          if (ambientNodes.bowedFilter) {
+            ambientNodes.bowedFilter.frequency.setTargetAtTime(
+              420 + intensity * 1450,
+              now,
+              0.15,
+            );
+          }
+          if (ambientNodes.windFilterL && ambientNodes.windFilterR) {
+            ambientNodes.windFilterL.Q.setTargetAtTime(
+              2.5 + intensity * 4.5,
+              now,
+              0.15,
+            );
+            ambientNodes.windFilterR.Q.setTargetAtTime(
+              2.5 + intensity * 4.5,
+              now,
+              0.15,
+            );
+          }
+        }
+
+        // Trigger one heartbeat ("lub-dub")
+        function triggerHeartbeatPulse(ctx, dest, startTime, vol) {
+          if (vol <= 0.001) return;
+          const playThump = (offset, startFreq, endFreq, peak, dur) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            const filt = ctx.createBiquadFilter();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(startFreq, startTime + offset);
+            osc.frequency.exponentialRampToValueAtTime(
+              endFreq,
+              startTime + offset + dur * 0.75,
+            );
+
+            filt.type = "lowpass";
+            filt.frequency.value = 140;
+
+            gain.gain.setValueAtTime(0.0001, startTime + offset);
+            gain.gain.exponentialRampToValueAtTime(
+              peak * vol,
+              startTime + offset + 0.022,
+            );
+            gain.gain.exponentialRampToValueAtTime(
+              0.0001,
+              startTime + offset + dur,
+            );
+
+            osc.connect(filt);
+            filt.connect(gain);
+            gain.connect(dest);
+            osc.start(startTime + offset);
+            osc.stop(startTime + offset + dur + 0.02);
+          };
+          playThump(0, 74, 34, 0.95, 0.24);
+          playThump(0.22, 62, 31, 0.65, 0.2);
+        }
+
+        // Trigger one water drip
+        function triggerWaterDrip(ctx, dest, startTime, vol, panVal = 0) {
+          if (vol <= 0.001) return;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          const panner = ctx.createStereoPanner
+            ? ctx.createStereoPanner()
+            : null;
+          const baseFreq = 680 + Math.random() * 900;
+
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(baseFreq, startTime);
+          osc.frequency.exponentialRampToValueAtTime(
+            baseFreq * 1.85,
+            startTime + 0.045,
+          );
+          osc.frequency.exponentialRampToValueAtTime(
+            baseFreq * 0.9,
+            startTime + 0.14,
+          );
+
+          gain.gain.setValueAtTime(0.0001, startTime);
+          gain.gain.exponentialRampToValueAtTime(0.18 * vol, startTime + 0.008);
+          gain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.22);
+
+          osc.connect(gain);
+          if (panner) {
+            panner.pan.value = panVal;
+            gain.connect(panner);
+            panner.connect(dest);
+          } else {
+            gain.connect(dest);
+          }
+          osc.start(startTime);
+          osc.stop(startTime + 0.25);
+        }
+
+        function buildContinuousGraph(ctx, targetBus, opts = {}) {
+          const stopList = [];
+          const gains = {};
+          const intensity = opts.intensity ?? state.intensity;
+          const layerState = opts.layers ?? state.layers;
+
+          // 1. Sub-Bass Dread Drone
+          const droneGain = ctx.createGain();
+          droneGain.gain.value = layerState.subDrone.on
+            ? layerState.subDrone.vol
+            : 0;
+          const droneFilter = ctx.createBiquadFilter();
+          droneFilter.type = "lowpass";
+          droneFilter.frequency.value = 65 + intensity * 140;
+          droneFilter.Q.value = 2.5 + intensity * 5.5;
+
+          const droneLfo = ctx.createOscillator();
+          const droneLfoGain = ctx.createGain();
+          droneLfo.type = "sine";
+          droneLfo.frequency.value = 0.09;
+          droneLfoGain.gain.value = 32;
+          droneLfo.connect(droneLfoGain);
+          droneLfoGain.connect(droneFilter.frequency);
+          droneLfo.start();
+          stopList.push(droneLfo);
+
+          const droneFreqs = [
+            { f: 36.7, type: "sawtooth", g: 0.22 },
+            { f: 37.3, type: "sawtooth", g: 0.18 },
+            { f: 55.0, type: "sine", g: 0.28 },
+            { f: 41.2, type: "triangle", g: 0.16 },
+          ];
+          droneFreqs.forEach((d) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = d.type;
+            osc.frequency.value = d.f;
+            g.gain.value = d.g;
+            osc.connect(g);
+            g.connect(droneFilter);
+            osc.start();
+            stopList.push(osc);
+          });
+          droneFilter.connect(droneGain);
+          droneGain.connect(targetBus);
+          gains.subDrone = droneGain;
+
+          // 2. Ghostly Wind Howl
+          const windGain = ctx.createGain();
+          windGain.gain.value = layerState.wind.on ? layerState.wind.vol : 0;
+          const pinkBuf = createNoiseBuffer(ctx, 4, "pink");
+
+          const windSrcL = ctx.createBufferSource();
+          windSrcL.buffer = pinkBuf;
+          windSrcL.loop = true;
+          const windFilterL = ctx.createBiquadFilter();
+          windFilterL.type = "bandpass";
+          windFilterL.frequency.value = 340;
+          windFilterL.Q.value = 2.5 + intensity * 4.5;
+          const windPanL = ctx.createStereoPanner();
+          windPanL.pan.value = -0.65;
+
+          const windLfoL = ctx.createOscillator();
+          const windLfoGainL = ctx.createGain();
+          windLfoL.frequency.value = 0.11;
+          windLfoGainL.gain.value = 210;
+          windLfoL.connect(windLfoGainL);
+          windLfoGainL.connect(windFilterL.frequency);
+
+          const windSrcR = ctx.createBufferSource();
+          windSrcR.buffer = pinkBuf;
+          windSrcR.loop = true;
+          const windFilterR = ctx.createBiquadFilter();
+          windFilterR.type = "bandpass";
+          windFilterR.frequency.value = 460;
+          windFilterR.Q.value = 2.5 + intensity * 4.5;
+          const windPanR = ctx.createStereoPanner();
+          windPanR.pan.value = 0.65;
+
+          const windLfoR = ctx.createOscillator();
+          const windLfoGainR = ctx.createGain();
+          windLfoR.frequency.value = 0.083;
+          windLfoGainR.gain.value = 240;
+          windLfoR.connect(windLfoGainR);
+          windLfoGainR.connect(windFilterR.frequency);
+
+          windSrcL.connect(windFilterL);
+          windFilterL.connect(windPanL);
+          windPanL.connect(windGain);
+
+          windSrcR.connect(windFilterR);
+          windFilterR.connect(windPanR);
+          windPanR.connect(windGain);
+
+          windGain.connect(targetBus);
+          windSrcL.start();
+          windSrcR.start();
+          windLfoL.start();
+          windLfoR.start();
+          stopList.push(windSrcL, windSrcR, windLfoL, windLfoR);
+          gains.wind = windGain;
+
+          // 3. Eerie Bowed Tension (Tritone + Minor-second cluster)
+          const bowedGain = ctx.createGain();
+          bowedGain.gain.value = layerState.bowed.on ? layerState.bowed.vol : 0;
+          const bowedFilter = ctx.createBiquadFilter();
+          bowedFilter.type = "lowpass";
+          bowedFilter.frequency.value = 420 + intensity * 1450;
+          bowedFilter.Q.value = 3.2;
+
+          const bowedSwell = ctx.createGain();
+          bowedSwell.gain.value = 0.16;
+          const swellLfo = ctx.createOscillator();
+          const swellLfoGain = ctx.createGain();
+          swellLfo.type = "sine";
+          swellLfo.frequency.value = 0.14;
+          swellLfoGain.gain.value = 0.11;
+          swellLfo.connect(swellLfoGain);
+          swellLfoGain.connect(bowedSwell.gain);
+          swellLfo.start();
+          stopList.push(swellLfo);
+
+          // Dissonant horror cluster: C4, C#4, F#4, G4 (detuned slightly)
+          [220, 233.08, 311.13, 314.5, 441.5].forEach((f, idx) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = "sawtooth";
+            osc.frequency.value = f;
+            osc.detune.value = idx % 2 === 0 ? -9 : 9;
+            g.gain.value = 0.08;
+            osc.connect(g);
+            g.connect(bowedFilter);
+            osc.start();
+            stopList.push(osc);
+          });
+          bowedFilter.connect(bowedSwell);
+          bowedSwell.connect(bowedGain);
+          bowedGain.connect(targetBus);
+          gains.bowed = bowedGain;
+
+          // 4. Flickering Tubelight Buzz (50 / 100 / 150 Hz)
+          const tubeGain = ctx.createGain();
+          tubeGain.gain.value = layerState.tubelight.on
+            ? layerState.tubelight.vol
+            : 0;
+          const tubeFilter = ctx.createBiquadFilter();
+          tubeFilter.type = "bandpass";
+          tubeFilter.frequency.value = 600;
+          tubeFilter.Q.value = 1.2;
+
+          const tubeStutterGain = ctx.createGain();
+          tubeStutterGain.gain.value = 0.16;
+
+          [50, 100, 150, 250].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = i === 0 ? "sawtooth" : "square";
+            osc.frequency.value = freq;
+            g.gain.value = i === 0 ? 0.22 : 0.08 / (i + 1);
+            osc.connect(g);
+            g.connect(tubeFilter);
+            osc.start();
+            stopList.push(osc);
+          });
+          tubeFilter.connect(tubeStutterGain);
+          tubeStutterGain.connect(tubeGain);
+          tubeGain.connect(targetBus);
+          gains.tubelight = tubeGain;
+
+          // 5. Heartbeat gain node
+          const heartbeatGain = ctx.createGain();
+          heartbeatGain.gain.value = layerState.heartbeat.on
+            ? layerState.heartbeat.vol
+            : 0;
+          heartbeatGain.connect(targetBus);
+          gains.heartbeat = heartbeatGain;
+
+          // 6. Dark Water Drips gain node
+          const dripsGain = ctx.createGain();
+          dripsGain.gain.value = layerState.drips.on ? layerState.drips.vol : 0;
+          dripsGain.connect(targetBus);
+          gains.drips = dripsGain;
+
+          return {
+            gains,
+            stopList,
+            droneFilter,
+            bowedFilter,
+            windFilterL,
+            windFilterR,
+            tubeStutterGain,
+          };
+        }
+
+        function clearTimers() {
+          activeTimers.forEach((id) => clearTimeout(id));
+          activeTimers = [];
+        }
+
+        function scheduleRealTimeEvents() {
+          clearTimers();
+
+          // Heartbeat scheduler
+          const runBeat = () => {
+            if (!state.isPlaying || !audioCtx || !ambientNodes) return;
+            if (
+              state.layers.heartbeat.on &&
+              state.layers.heartbeat.vol > 0.001
+            ) {
+              triggerHeartbeatPulse(
+                audioCtx,
+                ambientNodes.gains.heartbeat,
+                audioCtx.currentTime + 0.02,
+                1,
+              );
+            }
+            const intervalMs = Math.max(
+              420,
+              Math.round(60000 / state.heartbeatBpm),
+            );
+            const t = setTimeout(runBeat, intervalMs);
+            activeTimers.push(t);
+          };
+          runBeat();
+
+          // Water drip scheduler
+          const runDrip = () => {
+            if (!state.isPlaying || !audioCtx || !ambientNodes) return;
+            if (state.layers.drips.on && state.layers.drips.vol > 0.001) {
+              const pan = Math.random() * 1.6 - 0.8;
+              triggerWaterDrip(
+                audioCtx,
+                ambientNodes.gains.drips,
+                audioCtx.currentTime + 0.02,
+                0.85,
+                pan,
+              );
+            }
+            const nextMs = 1100 + Math.random() * 3400;
+            const t = setTimeout(runDrip, nextMs);
+            activeTimers.push(t);
+          };
+          runDrip();
+
+          // Tubelight flicker dropout scheduler
+          const runFlicker = () => {
+            if (!state.isPlaying || !audioCtx || !ambientNodes) return;
+            const now = audioCtx.currentTime;
+            const stut = ambientNodes.tubeStutterGain.gain;
+            if (Math.random() < 0.35) {
+              // Sudden short stutter dropout
+              stut.setValueAtTime(0.015, now);
+              stut.setValueAtTime(0.22, now + 0.06);
+              stut.setValueAtTime(0.02, now + 0.11);
+              stut.setValueAtTime(0.16, now + 0.18);
+            } else {
+              stut.setTargetAtTime(0.16, now, 0.05);
+            }
+            const t = setTimeout(runFlicker, 180 + Math.random() * 650);
+            activeTimers.push(t);
+          };
+          runFlicker();
+        }
+
+        function startAudio() {
+          ensureAudioContext();
+          if (state.isPlaying) return;
+          state.isPlaying = true;
+          ambientNodes = buildContinuousGraph(audioCtx, mixBus);
+          scheduleRealTimeEvents();
+          updatePlayUI();
+        }
+
+        function stopAudio() {
+          state.isPlaying = false;
+          clearTimers();
+          if (ambientNodes) {
+            const now = audioCtx ? audioCtx.currentTime : 0;
+            Object.values(ambientNodes.gains).forEach((g) => {
+              try {
+                g.gain.setTargetAtTime(0, now, 0.04);
+              } catch (_) {}
+            });
+            const nodesToStop = ambientNodes.stopList;
+            setTimeout(() => {
+              nodesToStop.forEach((n) => {
+                try {
+                  n.stop();
+                  n.disconnect();
+                } catch (_) {}
+              });
+            }, 120);
+            ambientNodes = null;
+          }
+          updatePlayUI();
+        }
+
+        function togglePlay() {
+          if (state.isPlaying) {
+            stopAudio();
+          } else {
+            startAudio();
+          }
+        }
+
+        // ============================================================
+        // ONE-SHOT HORROR SFX SYNTHESIS (SHARED FOR LIVE + OFFLINE)
+        // ============================================================
+        function playHorrorSFX(ctx, dest, type, startTime) {
+          const t = startTime;
+
+          if (type === "sting") {
+            // Jump-Scare Sting: dissonant metallic chord + explosive sub slam
+            const freqs = [185, 196, 277.18, 392, 554.37, 1108.7];
+            freqs.forEach((f) => {
+              const osc = ctx.createOscillator();
+              const g = ctx.createGain();
+              osc.type = "sawtooth";
+              osc.frequency.setValueAtTime(
+                f * (1 + (Math.random() - 0.5) * 0.03),
+                t,
+              );
+              osc.frequency.exponentialRampToValueAtTime(f * 0.88, t + 1.4);
+              g.gain.setValueAtTime(0.0001, t);
+              g.gain.exponentialRampToValueAtTime(0.11, t + 0.015);
+              g.gain.exponentialRampToValueAtTime(0.0001, t + 1.6);
+              osc.connect(g);
+              g.connect(dest);
+              osc.start(t);
+              osc.stop(t + 1.65);
+            });
+            // Explosive sub slam
+            const sub = ctx.createOscillator();
+            const sg = ctx.createGain();
+            sub.type = "sine";
+            sub.frequency.setValueAtTime(125, t);
+            sub.frequency.exponentialRampToValueAtTime(28, t + 0.75);
+            sg.gain.setValueAtTime(0.0001, t);
+            sg.gain.exponentialRampToValueAtTime(0.85, t + 0.012);
+            sg.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+            sub.connect(sg);
+            sg.connect(dest);
+            sub.start(t);
+            sub.stop(t + 0.95);
+          }
+
+          if (type === "door") {
+            // Rusted Door Groan: slow FM / bandpass descending iron creak
+            const osc = ctx.createOscillator();
+            const mod = ctx.createOscillator();
+            const modGain = ctx.createGain();
+            const filter = ctx.createBiquadFilter();
+            const g = ctx.createGain();
+
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(165, t);
+            osc.frequency.exponentialRampToValueAtTime(72, t + 1.9);
+
+            mod.type = "sine";
+            mod.frequency.setValueAtTime(26, t);
+            mod.frequency.linearRampToValueAtTime(11, t + 1.9);
+            modGain.gain.value = 48;
+
+            filter.type = "bandpass";
+            filter.frequency.setValueAtTime(520, t);
+            filter.frequency.exponentialRampToValueAtTime(210, t + 1.9);
+            filter.Q.value = 6.5;
+
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(0.38, t + 0.12);
+            g.gain.exponentialRampToValueAtTime(0.28, t + 1.2);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 2.0);
+
+            mod.connect(modGain);
+            modGain.connect(osc.frequency);
+            osc.connect(filter);
+            filter.connect(g);
+            g.connect(dest);
+
+            osc.start(t);
+            mod.start(t);
+            osc.stop(t + 2.05);
+            mod.stop(t + 2.05);
+          }
+
+          if (type === "brakes") {
+            // Screeching Brakes: piercing high-resonance metallic sweep
+            const noise = ctx.createBufferSource();
+            noise.buffer = createNoiseBuffer(ctx, 1.8, "white");
+            const bp1 = ctx.createBiquadFilter();
+            const bp2 = ctx.createBiquadFilter();
+            const g = ctx.createGain();
+
+            bp1.type = "bandpass";
+            bp1.frequency.setValueAtTime(2600, t);
+            bp1.frequency.exponentialRampToValueAtTime(1450, t + 1.45);
+            bp1.Q.value = 18;
+
+            bp2.type = "bandpass";
+            bp2.frequency.setValueAtTime(3400, t);
+            bp2.frequency.exponentialRampToValueAtTime(1950, t + 1.45);
+            bp2.Q.value = 22;
+
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(0.34, t + 0.08);
+            g.gain.exponentialRampToValueAtTime(0.25, t + 1.0);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 1.65);
+
+            noise.connect(bp1);
+            noise.connect(bp2);
+            bp1.connect(g);
+            bp2.connect(g);
+            g.connect(dest);
+            noise.start(t);
+            noise.stop(t + 1.7);
+          }
+
+          if (type === "footstep") {
+            // Wet Footstep ("Chhap…")
+            const noise = ctx.createBufferSource();
+            noise.buffer = createNoiseBuffer(ctx, 0.5, "pink");
+            const bp = ctx.createBiquadFilter();
+            bp.type = "bandpass";
+            bp.frequency.setValueAtTime(680, t);
+            bp.frequency.exponentialRampToValueAtTime(280, t + 0.22);
+            bp.Q.value = 2.8;
+
+            const ng = ctx.createGain();
+            ng.gain.setValueAtTime(0.0001, t);
+            ng.gain.exponentialRampToValueAtTime(0.55, t + 0.02);
+            ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+
+            noise.connect(bp);
+            bp.connect(ng);
+            ng.connect(dest);
+            noise.start(t);
+            noise.stop(t + 0.32);
+
+            // Hollow muddy thud
+            const thud = ctx.createOscillator();
+            const tg = ctx.createGain();
+            thud.type = "sine";
+            thud.frequency.setValueAtTime(130, t);
+            thud.frequency.exponentialRampToValueAtTime(42, t + 0.18);
+            tg.gain.setValueAtTime(0.0001, t);
+            tg.gain.exponentialRampToValueAtTime(0.65, t + 0.015);
+            tg.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+            thud.connect(tg);
+            tg.connect(dest);
+            thud.start(t);
+            thud.stop(t + 0.26);
+          }
+
+          if (type === "whisper") {
+            // Ghostly Whisper Burst: formant-filtered airy breath sweep
+            const noise = ctx.createBufferSource();
+            noise.buffer = createNoiseBuffer(ctx, 1.4, "white");
+            const bp = ctx.createBiquadFilter();
+            bp.type = "bandpass";
+            bp.frequency.setValueAtTime(950, t);
+            bp.frequency.exponentialRampToValueAtTime(2100, t + 0.45);
+            bp.frequency.exponentialRampToValueAtTime(750, t + 1.15);
+            bp.Q.value = 7.5;
+
+            const g = ctx.createGain();
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(0.28, t + 0.22);
+            g.gain.exponentialRampToValueAtTime(0.18, t + 0.72);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 1.25);
+
+            noise.connect(bp);
+            bp.connect(g);
+            g.connect(dest);
+            noise.start(t);
+            noise.stop(t + 1.3);
+          }
+
+          if (type === "boom") {
+            // Deep Sub Boom: cinematic trailer horror braam impact
+            const sub = ctx.createOscillator();
+            const brass = ctx.createOscillator();
+            const lpf = ctx.createBiquadFilter();
+            const g = ctx.createGain();
+
+            sub.type = "sine";
+            sub.frequency.setValueAtTime(92, t);
+            sub.frequency.exponentialRampToValueAtTime(28, t + 2.2);
+
+            brass.type = "sawtooth";
+            brass.frequency.setValueAtTime(55, t);
+            brass.frequency.exponentialRampToValueAtTime(36.7, t + 2.2);
+
+            lpf.type = "lowpass";
+            lpf.frequency.setValueAtTime(480, t);
+            lpf.frequency.exponentialRampToValueAtTime(95, t + 2.0);
+            lpf.Q.value = 4;
+
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(0.75, t + 0.03);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 2.5);
+
+            sub.connect(g);
+            brass.connect(lpf);
+            lpf.connect(g);
+            g.connect(dest);
+
+            sub.start(t);
+            brass.start(t);
+            sub.stop(t + 2.6);
+            brass.stop(t + 2.6);
+          }
+        }
+
+        // ============================================================
+        // WAV ENCODER (16-bit PCM Stereo)
+        // ============================================================
+        function encodeWAV(audioBuffer) {
+          const numChannels = audioBuffer.numberOfChannels;
+          const sampleRate = audioBuffer.sampleRate;
+          const length = audioBuffer.length * numChannels * 2;
+          const buffer = new ArrayBuffer(44 + length);
+          const view = new DataView(buffer);
+
+          const writeStr = (offset, str) => {
+            for (let i = 0; i < str.length; i++) {
+              view.setUint8(offset + i, str.charCodeAt(i));
+            }
+          };
+
+          writeStr(0, "RIFF");
+          view.setUint32(4, 36 + length, true);
+          writeStr(8, "WAVE");
+          writeStr(12, "fmt ");
+          view.setUint32(16, 16, true);
+          view.setUint16(20, 1, true); // PCM
+          view.setUint16(22, numChannels, true);
+          view.setUint32(24, sampleRate, true);
+          view.setUint32(28, sampleRate * numChannels * 2, true);
+          view.setUint16(32, numChannels * 2, true);
+          view.setUint16(34, 16, true);
+          writeStr(36, "data");
+          view.setUint32(40, length, true);
+
+          const channels = [];
+          for (let ch = 0; ch < numChannels; ch++) {
+            channels.push(audioBuffer.getChannelData(ch));
+          }
+
+          let offset = 44;
+          for (let i = 0; i < audioBuffer.length; i++) {
+            for (let ch = 0; ch < numChannels; ch++) {
+              let sample = Math.max(-1, Math.min(1, channels[ch][i]));
+              view.setInt16(
+                offset,
+                sample < 0 ? sample * 0x8000 : sample * 0x7fff,
+                true,
+              );
+              offset += 2;
+            }
+          }
+          return new Blob([buffer], { type: "audio/wav" });
+        }
+
+        async function exportWavMix() {
+          const exportBtn = document.getElementById("exportWavBtn");
+          const exportLabel = document.getElementById("exportBtnLabel");
+          const statusWrap = document.getElementById("exportStatusWrap");
+          const statusText = document.getElementById("exportStatusText");
+          const spinner = document.getElementById("exportSpinner");
+          const fallbackLink = document.getElementById("downloadFallbackLink");
+          const includeSfx =
+            document.getElementById("includeRandomSfx").checked;
+
+          exportBtn.disabled = true;
+          exportBtn.classList.add("opacity-60", "cursor-not-allowed");
+          exportLabel.textContent = "Rendering…";
+          statusWrap.classList.remove("hidden");
+          spinner.classList.remove("hidden");
+          fallbackLink.classList.add("hidden");
+          statusText.textContent = `Rendering ${state.exportDuration}s stereo 16-bit WAV mix offline…`;
+
+          try {
+            const sampleRate = 44100;
+            const duration = state.exportDuration;
+            const offlineCtx = new OfflineAudioContext(
+              2,
+              sampleRate * duration,
+              sampleRate,
+            );
+
+            const offMix = offlineCtx.createGain();
+            const offDry = offlineCtx.createGain();
+            const offWet = offlineCtx.createGain();
+            const offConv = offlineCtx.createConvolver();
+            offConv.buffer = createImpulseResponse(offlineCtx, 3.6, 2.7);
+
+            const offComp = offlineCtx.createDynamicsCompressor();
+            offComp.threshold.value = -10;
+            offComp.knee.value = 18;
+            offComp.ratio.value = 6;
+
+            const offMaster = offlineCtx.createGain();
+            offMaster.gain.setValueAtTime(0.0001, 0);
+            offMaster.gain.linearRampToValueAtTime(state.masterVol, 0.35);
+            offMaster.gain.setValueAtTime(
+              state.masterVol,
+              Math.max(0.5, duration - 1.2),
+            );
+            offMaster.gain.linearRampToValueAtTime(0.0001, duration);
+
+            offDry.gain.value = 1 - state.reverbWet * 0.45;
+            offWet.gain.value = state.reverbWet * 0.9;
+
+            offMix.connect(offDry);
+            offMix.connect(offConv);
+            offConv.connect(offWet);
+            offDry.connect(offComp);
+            offWet.connect(offComp);
+            offComp.connect(offMaster);
+            offMaster.connect(offlineCtx.destination);
+
+            const graph = buildContinuousGraph(offlineCtx, offMix);
+
+            // Schedule offline heartbeat pulses
+            if (
+              state.layers.heartbeat.on &&
+              state.layers.heartbeat.vol > 0.001
+            ) {
+              const intervalSec = Math.max(0.42, 60 / state.heartbeatBpm);
+              for (let t = 0.25; t < duration - 0.5; t += intervalSec) {
+                triggerHeartbeatPulse(offlineCtx, graph.gains.heartbeat, t, 1);
+              }
+            }
+
+            // Schedule offline water drips
+            if (state.layers.drips.on && state.layers.drips.vol > 0.001) {
+              let t = 0.8 + Math.random() * 1.4;
+              while (t < duration - 0.6) {
+                triggerWaterDrip(
+                  offlineCtx,
+                  graph.gains.drips,
+                  t,
+                  0.85,
+                  Math.random() * 1.6 - 0.8,
+                );
+                t += 1.5 + Math.random() * 3.0;
+              }
+            }
+
+            // Schedule subtle tubelight flicker dropouts
+            if (
+              state.layers.tubelight.on &&
+              state.layers.tubelight.vol > 0.001
+            ) {
+              let t = 0.6;
+              while (t < duration - 0.3) {
+                if (Math.random() < 0.38) {
+                  graph.tubeStutterGain.gain.setValueAtTime(0.015, t);
+                  graph.tubeStutterGain.gain.setValueAtTime(0.22, t + 0.06);
+                  graph.tubeStutterGain.gain.setValueAtTime(0.02, t + 0.11);
+                  graph.tubeStutterGain.gain.setValueAtTime(0.16, t + 0.18);
+                }
+                t += 0.4 + Math.random() * 0.9;
+              }
+            }
+
+            // Optional spaced-out random scare SFX
+            if (includeSfx) {
+              const pool = ["boom", "door", "whisper", "footstep"];
+              let t = Math.min(duration * 0.35, 3.2);
+              while (t < duration - 2.6) {
+                const sfxType = pool[Math.floor(Math.random() * pool.length)];
+                playHorrorSFX(offlineCtx, offMix, sfxType, t);
+                t += 5.5 + Math.random() * 6.5;
+              }
+            }
+
+            const renderedBuffer = await offlineCtx.startRendering();
+            const wavBlob = encodeWAV(renderedBuffer);
+            const url = URL.createObjectURL(wavBlob);
+            const filename = `spooky-horror-mix-${duration}s.wav`;
+
+            fallbackLink.href = url;
+            fallbackLink.download = filename;
+            fallbackLink.classList.remove("hidden");
+
+            // Auto-trigger download
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+
+            spinner.classList.add("hidden");
+            statusText.textContent = `Done! Exported ${filename} (${(wavBlob.size / (1024 * 1024)).toFixed(2)} MB).`;
+          } catch (err) {
+            spinner.classList.add("hidden");
+            statusText.textContent = `Export failed: ${err.message || "Unknown error"}`;
+          } finally {
+            exportBtn.disabled = false;
+            exportBtn.classList.remove("opacity-60", "cursor-not-allowed");
+            exportLabel.textContent = "Download WAV Audio";
+          }
+        }
+
+        // ============================================================
+        // REAL-TIME STEREO OSCILLOSCOPE VISUALIZER
+        // ============================================================
+        const canvas = document.getElementById("visualizerCanvas");
+        const ctx2d = canvas.getContext("2d");
+
+        function resizeCanvas() {
+          const rect = canvas.parentElement.getBoundingClientRect();
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+          canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+          ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        window.addEventListener("resize", resizeCanvas);
+        resizeCanvas();
+
+        function startVisualizer() {
+          if (rafId) cancelAnimationFrame(rafId);
+          const dataL = new Uint8Array(analyserL.frequencyBinCount);
+          const dataR = new Uint8Array(analyserR.frequencyBinCount);
+
+          const draw = () => {
+            rafId = requestAnimationFrame(draw);
+            const w = canvas.parentElement.clientWidth;
+            const h = canvas.parentElement.clientHeight;
+            ctx2d.clearRect(0, 0, w, h);
+
+            // Faint dark center grid line
+            ctx2d.strokeStyle = "rgba(184, 196, 204, 0.08)";
+            ctx2d.lineWidth = 1;
+            ctx2d.beginPath();
+            ctx2d.moveTo(0, h / 2);
+            ctx2d.lineTo(w, h / 2);
+            ctx2d.stroke();
+
+            analyserL.getByteTimeDomainData(dataL);
+            analyserR.getByteTimeDomainData(dataR);
+
+            // Compute quick energy for glow intensity
+            let energy = 0;
+            for (let i = 0; i < dataL.length; i += 4) {
+              energy += Math.abs(dataL[i] - 128);
+            }
+            energy = Math.min(1, energy / (dataL.length * 4));
+
+            const grad = ctx2d.createLinearGradient(0, 0, w, 0);
+            grad.addColorStop(0, "#a81c28");
+            grad.addColorStop(0.5, "#e5e9ed");
+            grad.addColorStop(1, "#a81c28");
+
+            // Draw L channel wave
+            ctx2d.save();
+            ctx2d.strokeStyle = grad;
+            ctx2d.lineWidth = 2 + energy * 1.4;
+            ctx2d.shadowColor = "#a81c28";
+            ctx2d.shadowBlur = 8 + energy * 18;
+            ctx2d.beginPath();
+            const slice = w / dataL.length;
+            for (let i = 0; i < dataL.length; i++) {
+              const v = (dataL[i] - 128) / 128;
+              const y = h / 2 + v * (h * 0.42);
+              if (i === 0) ctx2d.moveTo(0, y);
+              else ctx2d.lineTo(i * slice, y);
+            }
+            ctx2d.stroke();
+            ctx2d.restore();
+
+            // Draw subtle R channel ghost wave
+            ctx2d.save();
+            ctx2d.strokeStyle = "rgba(184, 196, 204, 0.35)";
+            ctx2d.lineWidth = 1.2;
+            ctx2d.beginPath();
+            for (let i = 0; i < dataR.length; i++) {
+              const v = (dataR[i] - 128) / 128;
+              const y = h / 2 + v * (h * 0.38);
+              if (i === 0) ctx2d.moveTo(0, y);
+              else ctx2d.lineTo(i * slice, y);
+            }
+            ctx2d.stroke();
+            ctx2d.restore();
+          };
+          draw();
+        }
+
+        // Draw initial flat idle line before audio starts
+        function drawIdleWave() {
+          const w = canvas.parentElement.clientWidth;
+          const h = canvas.parentElement.clientHeight;
+          ctx2d.clearRect(0, 0, w, h);
+          ctx2d.strokeStyle = "rgba(168, 28, 40, 0.35)";
+          ctx2d.lineWidth = 1.5;
+          ctx2d.beginPath();
+          ctx2d.moveTo(0, h / 2);
+          ctx2d.lineTo(w, h / 2);
+          ctx2d.stroke();
+        }
+        drawIdleWave();
+
+        // ============================================================
+        // UI RENDERING & EVENT WIRING
+        // ============================================================
+        function updatePlayUI() {
+          const btn = document.getElementById("playStopBtn");
+          const label = document.getElementById("playStopLabel");
+          const icon = document.getElementById("playIcon");
+          const dot = document.getElementById("statusDot");
+          const badge = document.getElementById("audioStateBadge");
+
+          if (state.isPlaying) {
+            label.textContent = "Stop Audio";
+            icon.innerHTML =
+              '<svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1"/></svg>';
+            btn.classList.remove("bg-crimson", "hover:bg-red-700");
+            btn.classList.add("bg-red-900", "hover:bg-red-800");
+            dot.classList.remove("bg-zinc-600");
+            dot.classList.add("bg-crimsonBright", "pulse-dot-active");
+            badge.textContent = "Live";
+            badge.classList.add("text-red-300", "border-crimson/50");
+          } else {
+            label.textContent = "Play Audio";
+            icon.innerHTML =
+              '<svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+            btn.classList.add("bg-crimson", "hover:bg-red-700");
+            btn.classList.remove("bg-red-900", "hover:bg-red-800");
+            dot.classList.add("bg-zinc-600");
+            dot.classList.remove("bg-crimsonBright", "pulse-dot-active");
+            badge.textContent = "Standby";
+            badge.classList.remove("text-red-300", "border-crimson/50");
+          }
+        }
+
+        function renderLayersGrid() {
+          const grid = document.getElementById("layersGrid");
+          grid.innerHTML = "";
+
+          LAYERS_CONFIG.forEach((layer) => {
+            const ls = state.layers[layer.id];
+            const card = document.createElement("div");
+            card.id = `card-${layer.id}`;
+            card.className = `bg-surface border border-white/10 rounded-2xl p-4 sm:p-5 space-y-4 transition-all duration-200 ${ls.on ? "card-active" : ""}`;
+
+            card.innerHTML = `
+            <div class="flex items-start justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                  <span id="dot-${layer.id}" class="w-2 h-2 rounded-full transition-colors ${ls.on ? "bg-crimsonBright pulse-dot-active" : "bg-zinc-700"}"></span>
+                  <h3 class="text-sm font-semibold text-white">${layer.name}</h3>
+                </div>
+                <p class="text-[11px] text-slateCold/55 leading-relaxed">${layer.desc}</p>
+              </div>
+              <button data-toggle="${layer.id}" class="toggle-btn shrink-0 px-3 py-1.5 rounded-lg text-[11px] font-semibold uppercase tracking-wider border transition cursor-pointer ${ls.on ? "bg-crimson text-white border-red-400/40" : "bg-surfaceElevated text-slateCold border-white/10 hover:text-white"}">
+                ${ls.on ? "ON" : "OFF"}
+              </button>
+            </div>
+            <div class="space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-slateCold/60">Volume</span>
+                <span id="volText-${layer.id}" class="font-mono text-slateCold">${Math.round(ls.vol * 100)}%</span>
+              </div>
+              <input data-vol="${layer.id}" type="range" min="0" max="100" value="${Math.round(ls.vol * 100)}" class="w-full layer-slider ${ls.on ? "crimson-slider" : ""}" />
+            </div>
+            ${
+              layer.hasBpm
+                ? `
+            <div class="pt-2 border-t border-white/10 space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-slateCold/60">Heartbeat Tempo</span>
+                <span id="bpmVal" class="font-mono text-red-300">${state.heartbeatBpm} BPM</span>
+              </div>
+              <input id="bpmSlider" type="range" min="45" max="130" value="${state.heartbeatBpm}" class="w-full" />
+            </div>
+            `
+                : ""
+            }
+          `;
+            grid.appendChild(card);
+          });
+
+          // Wire toggles
+          grid.querySelectorAll(".toggle-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const id = btn.dataset.toggle;
+              state.layers[id].on = !state.layers[id].on;
+              updateLayerGain(id);
+              syncLayerCardUI(id);
+            });
+          });
+
+          // Wire volume sliders
+          grid.querySelectorAll(".layer-slider").forEach((slider) => {
+            slider.addEventListener("input", (e) => {
+              const id = e.target.dataset.vol;
+              const val = Number(e.target.value) / 100;
+              state.layers[id].vol = val;
+              document.getElementById(`volText-${id}`).textContent =
+                `${e.target.value}%`;
+              if (val > 0 && !state.layers[id].on) {
+                state.layers[id].on = true;
+                syncLayerCardUI(id);
+              }
+              updateLayerGain(id);
+            });
+          });
+
+          // Wire BPM slider
+          const bpmSlider = document.getElementById("bpmSlider");
+          if (bpmSlider) {
+            bpmSlider.addEventListener("input", (e) => {
+              state.heartbeatBpm = Number(e.target.value);
+              document.getElementById("bpmVal").textContent =
+                `${state.heartbeatBpm} BPM`;
+            });
+          }
+        }
+
+        function syncLayerCardUI(id) {
+          const ls = state.layers[id];
+          const card = document.getElementById(`card-${id}`);
+          const dot = document.getElementById(`dot-${id}`);
+          const btn = card.querySelector(".toggle-btn");
+          const slider = card.querySelector(".layer-slider");
+          const volText = document.getElementById(`volText-${id}`);
+
+          card.classList.toggle("card-active", ls.on);
+          dot.classList.toggle("bg-crimsonBright", ls.on);
+          dot.classList.toggle("pulse-dot-active", ls.on);
+          dot.classList.toggle("bg-zinc-700", !ls.on);
+
+          btn.textContent = ls.on ? "ON" : "OFF";
+          btn.className = `toggle-btn shrink-0 px-3 py-1.5 rounded-lg text-[11px] font-semibold uppercase tracking-wider border transition cursor-pointer ${ls.on ? "bg-crimson text-white border-red-400/40" : "bg-surfaceElevated text-slateCold border-white/10 hover:text-white"}`;
+          slider.classList.toggle("crimson-slider", ls.on);
+          slider.value = Math.round(ls.vol * 100);
+          volText.textContent = `${Math.round(ls.vol * 100)}%`;
+        }
+
+        function applyPreset(presetKey) {
+          const p = PRESETS[presetKey];
+          if (!p) return;
+
+          state.reverbWet = p.reverb / 100;
+          state.intensity = p.intensity / 100;
+          state.heartbeatBpm = p.bpm;
+
+          document.getElementById("reverbWet").value = p.reverb;
+          document.getElementById("reverbVal").textContent = `${p.reverb}%`;
+          document.getElementById("intensityMacro").value = p.intensity;
+          document.getElementById("intensityVal").textContent =
+            `${p.intensity}%`;
+          const bpmSlider = document.getElementById("bpmSlider");
+          if (bpmSlider) {
+            bpmSlider.value = p.bpm;
+            document.getElementById("bpmVal").textContent = `${p.bpm} BPM`;
+          }
+
+          Object.keys(p.layers).forEach((id) => {
+            state.layers[id].on = p.layers[id].on;
+            state.layers[id].vol = p.layers[id].vol / 100;
+            syncLayerCardUI(id);
+            updateLayerGain(id);
+          });
+
+          updateReverbGains();
+          updateIntensity();
+
+          // Highlight active preset button
+          document.querySelectorAll(".preset-btn").forEach((btn) => {
+            const isMatch =
+              btn.dataset.preset === presetKey && presetKey !== "reset";
+            btn.classList.toggle("border-crimson", isMatch);
+            btn.classList.toggle("bg-crimson/20", isMatch);
+            btn.classList.toggle("text-white", isMatch);
+          });
+
+          // Auto-start if user clicks a horror scene preset while stopped
+          if (presetKey !== "reset" && !state.isPlaying) {
+            startAudio();
+          }
+        }
+
+        // Wire global controls
+        document
+          .getElementById("playStopBtn")
+          .addEventListener("click", togglePlay);
+
+        document
+          .getElementById("masterVolume")
+          .addEventListener("input", (e) => {
+            const val = Number(e.target.value);
+            state.masterVol = val / 100;
+            document.getElementById("masterVal").textContent = `${val}%`;
+            if (masterGain && audioCtx) {
+              masterGain.gain.setTargetAtTime(
+                state.masterVol,
+                audioCtx.currentTime,
+                0.04,
+              );
+            }
+          });
+
+        document.getElementById("reverbWet").addEventListener("input", (e) => {
+          const val = Number(e.target.value);
+          state.reverbWet = val / 100;
+          document.getElementById("reverbVal").textContent = `${val}%`;
+          updateReverbGains();
+        });
+
+        document
+          .getElementById("intensityMacro")
+          .addEventListener("input", (e) => {
+            const val = Number(e.target.value);
+            state.intensity = val / 100;
+            document.getElementById("intensityVal").textContent = `${val}%`;
+            updateIntensity();
+          });
+
+        // Wire presets
+        document.querySelectorAll(".preset-btn").forEach((btn) => {
+          btn.addEventListener("click", () => applyPreset(btn.dataset.preset));
+        });
+
+        // Wire one-shot SFX pads
+        document.querySelectorAll(".sfx-pad").forEach((pad) => {
+          pad.addEventListener("click", () => {
+            ensureAudioContext();
+            const type = pad.dataset.sfx;
+            playHorrorSFX(audioCtx, mixBus, type, audioCtx.currentTime + 0.01);
+            pad.classList.remove("sfx-flash");
+            void pad.offsetWidth; // trigger reflow for replayable flash
+            pad.classList.add("sfx-flash");
+          });
+        });
+
+        // Wire export duration selector
+        document.querySelectorAll(".dur-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.exportDuration = Number(btn.dataset.dur);
+            document.querySelectorAll(".dur-btn").forEach((b) => {
+              b.classList.remove("bg-crimson", "text-white");
+              b.classList.add("text-slateCold");
+            });
+            btn.classList.add("bg-crimson", "text-white");
+            btn.classList.remove("text-slateCold");
+          });
+        });
+
+        // Wire WAV export button
+        document
+          .getElementById("exportWavBtn")
+          .addEventListener("click", exportWavMix);
+
+        // Initial render
+        renderLayersGrid();
+      })();
+    </script>
+  </body>
+</html>
