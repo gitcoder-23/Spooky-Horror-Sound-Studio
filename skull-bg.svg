@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <!-- Atmospheric Dark Vignette -->
+    <radialGradient id="bgAtmosphere" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#330307"/>
+      <stop offset="40%" stop-color="#120103"/>
+      <stop offset="100%" stop-color="#030305"/>
+    </radialGradient>
+
+    <!-- Bone Shading -->
+    <radialGradient id="craniumGrad" cx="46%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#5a4f4c"/>
+      <stop offset="45%" stop-color="#2b2322"/>
+      <stop offset="80%" stop-color="#140e0f"/>
+      <stop offset="100%" stop-color="#070405"/>
+    </radialGradient>
+
+    <linearGradient id="jawGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#332928"/>
+      <stop offset="55%" stop-color="#1a1314"/>
+      <stop offset="100%" stop-color="#080506"/>
+    </linearGradient>
+
+    <!-- Crimson Rim & Eye Ember -->
+    <radialGradient id="crimsonEmber" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff2a38" stop-opacity="0.95"/>
+      <stop offset="30%" stop-color="#9e0814" stop-opacity="0.65"/>
+      <stop offset="70%" stop-color="#3b0206" stop-opacity="0.2"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Weathered Bone Texture Filter -->
+    <filter id="boneTexture" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="5" seed="7" result="noise"/>
+      <feColorMatrix type="matrix" values="
+        0 0 0 0 0.18
+        0 0 0 0 0.13
+        0 0 0 0 0.12
+        0 0 0 0.28 0" in="noise" result="coloredNoise"/>
+      <feComposite operator="in" in2="SourceGraphic"/>
+      <feBlend mode="multiply" in2="SourceGraphic"/>
+    </filter>
+
+    <!-- Billowing Smoke Filter -->
+    <filter id="smokeBlur" x="-30%" y="-30%" width="160%" height="160%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="4" seed="19" result="smokeNoise"/>
+      <feGaussianBlur stdDeviation="24" in="SourceGraphic" result="blur"/>
+      <feBlend mode="screen" in="blur" in2="smokeNoise"/>
+    </filter>
+
+    <filter id="heavyGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="28"/>
+    </filter>
+  </defs>
+
+  <!-- Base Dark Background -->
+  <rect width="1600" height="900" fill="url(#bgAtmosphere)"/>
+
+  <!-- Background Crimson Aura & Smoke -->
+  <ellipse cx="800" cy="440" rx="420" ry="340" fill="#59040b" opacity="0.28" filter="url(#heavyGlow)"/>
+  <ellipse cx="800" cy="790" rx="760" ry="160" fill="#2b0206" opacity="0.45" filter="url(#heavyGlow)"/>
+
+  <!-- Anatomical Horror Skull -->
+  <g transform="translate(800, 435) scale(1.15)" opacity="0.82">
+    <!-- Outer Rim Shadow -->
+    <path d="M-158,-55 C-172,-195 -88,-265 0,-265 C88,-265 172,-195 158,-55 C154,-5 175,28 156,66 C142,94 122,102 114,126 L98,186 C86,216 48,236 0,236 C-48,236 -86,216 -98,186 L-114,126 C-122,102 -142,94 -156,66 C-175,28 -154,-5 -158,-55 Z"
+          fill="#030203" filter="url(#heavyGlow)"/>
+
+    <!-- Main Cranium & Zygomatic Structure -->
+    <path d="M-152,-55 C-166,-190 -84,-258 0,-258 C84,-258 166,-190 152,-55 C148,-8 168,24 150,60 C136,88 118,95 108,118 L92,182 C80,210 44,228 0,228 C-44,228 -80,210 -92,182 L-108,118 C-118,95 -136,88 -150,60 C-168,24 -148,-8 -152,-55 Z"
+          fill="url(#craniumGrad)" stroke="#6e0c16" stroke-width="1.8" filter="url(#boneTexture)"/>
+
+    <!-- Temporal Fossae (Deep Side Hollows) -->
+    <path d="M-144,-45 C-122,-55 -102,-25 -108,18 C-112,48 -134,58 -146,42 C-154,18 -152,-18 -144,-45 Z" fill="#090506" opacity="0.88"/>
+    <path d="M144,-45 C122,-55 102,-25 108,18 C112,48 134,58 146,42 C154,18 152,-18 144,-45 Z" fill="#090506" opacity="0.88"/>
+
+    <!-- Brow Ridge -->
+    <path d="M-112,-62 C-72,-82 -24,-74 0,-56 C24,-74 72,-82 112,-62 C98,-44 58,-48 0,-36 C-58,-48 -98,-44 -112,-62 Z"
+          fill="#4a3d3b" opacity="0.65"/>
+
+    <!-- Deep Hollow Eye Sockets -->
+    <path d="M-104,-38 C-108,-68 -72,-78 -36,-64 C-14,-54 -14,-18 -24,6 C-38,24 -86,22 -100,-4 Z"
+          fill="#040203" stroke="#3a080d" stroke-width="2"/>
+    <path d="M104,-38 C108,-68 72,-78 36,-64 C14,-54 14,-18 24,6 C38,24 86,22 100,-4 Z"
+          fill="#040203" stroke="#3a080d" stroke-width="2"/>
+
+    <!-- Faint Eerie Crimson Embers in Sockets -->
+    <circle cx="-62" cy="-28" r="30" fill="url(#crimsonEmber)"/>
+    <circle cx="62" cy="-28" r="30" fill="url(#crimsonEmber)"/>
+    <circle cx="-62" cy="-28" r="3.2" fill="#ff7a84" opacity="0.9"/>
+    <circle cx="62" cy="-28" r="3.2" fill="#ff7a84" opacity="0.9"/>
+
+    <!-- Nasal Cavity (Anatomical Piriform Aperture) -->
+    <path d="M0,4 C-10,22 -24,52 -20,68 C-14,76 -4,72 0,58 C4,72 14,76 20,68 C24,52 10,22 0,4 Z"
+          fill="#040203" stroke="#2c080c" stroke-width="1.5"/>
+    <line x1="0" y1="16" x2="0" y2="62" stroke="#1f1415" stroke-width="2"/>
+
+    <!-- Cheekbone / Maxilla Shadows -->
+    <path d="M-128,48 C-98,58 -68,78 -56,112 L-88,120 C-106,96 -122,76 -128,48 Z" fill="#0b0607" opacity="0.82"/>
+    <path d="M128,48 C98,58 68,78 56,112 L88,120 C106,96 122,76 128,48 Z" fill="#0b0607" opacity="0.82"/>
+
+    <!-- Mandible / Lower Jaw -->
+    <path d="M-88,126 L-76,184 C-60,210 -28,222 0,222 C28,222 60,210 76,184 L88,126 L66,136 L58,176 C42,196 20,204 0,204 C-20,204 -42,196 -58,176 L-66,136 Z"
+          fill="url(#jawGrad)" stroke="#4d0910" stroke-width="1.2"/>
+
+    <!-- Realistic Jagged Teeth (Upper & Lower) -->
+    <g fill="#3a2f2d" stroke="#080405" stroke-width="1.8">
+      <!-- Upper Teeth -->
+      <path d="M-54,104 L-42,106 L-44,134 L-53,132 Z"/>
+      <path d="M-40,106 L-26,108 L-27,138 L-39,136 Z"/>
+      <path d="M-24,108 L-9,109 L-10,142 L-23,140 Z"/>
+      <path d="M-7,109 L7,109 L7,143 L-7,143 Z"/>
+      <path d="M9,109 L24,108 L23,140 L10,142 Z"/>
+      <path d="M26,108 L40,106 L39,136 L27,138 Z"/>
+      <path d="M42,106 L54,104 L53,132 L44,134 Z"/>
+      <!-- Lower Teeth -->
+      <path d="M-46,144 L-35,146 L-36,168 L-45,166 Z"/>
+      <path d="M-33,146 L-20,148 L-21,171 L-32,169 Z"/>
+      <path d="M-18,148 L-5,149 L-6,172 L-17,171 Z"/>
+      <path d="M-3,149 L8,149 L8,172 L-3,172 Z"/>
+      <path d="M10,149 L22,148 L21,171 L11,172 Z"/>
+      <path d="M24,148 L36,146 L35,169 L25,171 Z"/>
+      <path d="M38,146 L48,144 L47,166 L39,168 Z"/>
+    </g>
+
+    <!-- Intricate Bone Fractures & Cracks -->
+    <g fill="none" stroke="#080405" stroke-linecap="round">
+      <path d="M-38,-245 L-22,-204 L-40,-168 L-24,-134 L-32,-98" stroke-width="2.8"/>
+      <path d="M-22,-204 L-4,-186" stroke-width="1.6"/>
+      <path d="M74,-214 L56,-172 L76,-140 L58,-102" stroke-width="2.4"/>
+      <path d="M56,-172 L38,-158" stroke-width="1.4"/>
+      <path d="M-118,-112 L-88,-88 L-96,-68" stroke-width="1.8"/>
+      <path d="M114,-96 L88,-76" stroke-width="1.6"/>
+    </g>
+  </g>
+</svg>

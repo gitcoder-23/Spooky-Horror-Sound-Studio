@@ -147,10 +147,26 @@
       .master-glow {
         box-shadow: 0 0 26px rgba(168, 28, 40, 0.45);
       }
+      @keyframes lightningFlash {
+        0%, 100% { filter: brightness(1); }
+        10% { filter: brightness(2.4) contrast(1.2); }
+        18% { filter: brightness(0.85); }
+        28% { filter: brightness(2.0); }
+        45% { filter: brightness(1); }
+      }
+      .lightning-flash {
+        animation: lightningFlash 0.65s ease-out;
+      }
     </style>
   </head>
   <body
     class="min-h-screen antialiased selection:bg-crimson selection:text-white"
+    style="
+      background-image: url('./skull-bg.svg');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+    "
   >
     <div class="grain-overlay"></div>
     <div class="vignette"></div>
@@ -506,9 +522,259 @@
                 Trailer horror braam
               </div>
             </button>
+
+            <button
+              data-sfx="banshee"
+              class="sfx-pad bg-surfaceElevated border border-white/10 hover:border-crimson/80 rounded-xl p-4 text-left transition cursor-pointer group"
+            >
+              <div
+                class="text-xs uppercase tracking-wider text-crimson font-semibold mb-1"
+              >
+                07 &bull; Shriek
+              </div>
+              <div
+                class="text-sm font-semibold text-white group-hover:text-red-100"
+              >
+                Banshee Scream
+              </div>
+              <div class="text-[11px] text-slateCold/55 mt-1">
+                Piercing haunted wail
+              </div>
+            </button>
+
+            <button
+              data-sfx="thunder"
+              class="sfx-pad bg-surfaceElevated border border-white/10 hover:border-crimson/80 rounded-xl p-4 text-left transition cursor-pointer group"
+            >
+              <div
+                class="text-xs uppercase tracking-wider text-crimson font-semibold mb-1"
+              >
+                08 &bull; Storm
+              </div>
+              <div
+                class="text-sm font-semibold text-white group-hover:text-red-100"
+              >
+                Thunder &amp; Flash
+              </div>
+              <div class="text-[11px] text-slateCold/55 mt-1">
+                Crack + lightning flash
+              </div>
+            </button>
+
+            <button
+              data-sfx="musicbox"
+              class="sfx-pad bg-surfaceElevated border border-white/10 hover:border-crimson/80 rounded-xl p-4 text-left transition cursor-pointer group"
+            >
+              <div
+                class="text-xs uppercase tracking-wider text-crimson font-semibold mb-1"
+              >
+                09 &bull; Chime
+              </div>
+              <div
+                class="text-sm font-semibold text-white group-hover:text-red-100"
+              >
+                Cursed Music Box
+              </div>
+              <div class="text-[11px] text-slateCold/55 mt-1">
+                Detuned creepy notes
+              </div>
+            </button>
           </div>
         </section>
       </div>
+
+      <!-- MASTER EFFECTS RACK -->
+      <section
+        class="bg-surface/90 border border-white/10 rounded-2xl p-5 space-y-4"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2
+              class="text-base font-semibold text-white flex items-center gap-2"
+            >
+              <span>Master Effects Rack</span>
+              <span
+                class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-crimson/20 text-red-300 border border-crimson/40"
+                >Included in WAV Export</span
+              >
+            </h2>
+            <p class="text-xs text-slateCold/70">
+              Shape your sound in real time with filter, saturation, echo
+              delay, tremolo, and sub-bass boost.
+            </p>
+          </div>
+          <button
+            id="resetFxBtn"
+            class="px-3 py-1.5 rounded-lg text-xs font-medium bg-surfaceElevated border border-white/10 text-slateCold hover:text-white hover:border-white/25 transition cursor-pointer"
+          >
+            Reset FX
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- 1. Master Filter -->
+          <div
+            class="bg-surfaceElevated/80 border border-white/10 rounded-xl p-3.5 space-y-2.5"
+          >
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-white"
+                >Master Filter</span
+              >
+              <select
+                id="fxFilterMode"
+                class="bg-obsidian border border-white/15 rounded-lg px-2 py-1 text-[11px] text-slateCold focus:outline-none focus:border-crimson"
+              >
+                <option value="off">Bypass</option>
+                <option value="lowpass">Low-Pass (Muffled)</option>
+                <option value="highpass">High-Pass (Thin/Radio)</option>
+                <option value="bandpass">Band-Pass (Telephone)</option>
+              </select>
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-[11px] text-slateCold/80">
+                <span>Cutoff</span>
+                <span id="fxFilterFreqVal" class="font-mono">1200 Hz</span>
+              </div>
+              <input
+                id="fxFilterFreq"
+                type="range"
+                min="120"
+                max="12000"
+                step="20"
+                value="1200"
+                class="w-full accent-crimson"
+              />
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-[11px] text-slateCold/80">
+                <span>Resonance (Q)</span>
+                <span id="fxFilterQVal" class="font-mono">1.2</span>
+              </div>
+              <input
+                id="fxFilterQ"
+                type="range"
+                min="0.5"
+                max="12"
+                step="0.1"
+                value="1.2"
+                class="w-full accent-crimson"
+              />
+            </div>
+          </div>
+
+          <!-- 2. Echo / Delay -->
+          <div
+            class="bg-surfaceElevated/80 border border-white/10 rounded-xl p-3.5 space-y-2.5"
+          >
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-white">Haunted Echo</span>
+              <span id="fxDelayMixVal" class="text-[11px] font-mono text-red-300"
+                >0%</span
+              >
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-[11px] text-slateCold/80">
+                <span>Echo Mix</span>
+              </div>
+              <input
+                id="fxDelayMix"
+                type="range"
+                min="0"
+                max="80"
+                value="0"
+                class="w-full accent-crimson"
+              />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div class="space-y-1">
+                <div class="flex justify-between text-[11px] text-slateCold/80">
+                  <span>Time</span>
+                  <span id="fxDelayTimeVal" class="font-mono">320ms</span>
+                </div>
+                <input
+                  id="fxDelayTime"
+                  type="range"
+                  min="80"
+                  max="850"
+                  step="10"
+                  value="320"
+                  class="w-full accent-crimson"
+                />
+              </div>
+              <div class="space-y-1">
+                <div class="flex justify-between text-[11px] text-slateCold/80">
+                  <span>Feedback</span>
+                  <span id="fxDelayFbVal" class="font-mono">38%</span>
+                </div>
+                <input
+                  id="fxDelayFb"
+                  type="range"
+                  min="0"
+                  max="78"
+                  value="38"
+                  class="w-full accent-crimson"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Distortion, Tremolo & Sub-Bass -->
+          <div
+            class="bg-surfaceElevated/80 border border-white/10 rounded-xl p-3.5 space-y-2.5"
+          >
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-white"
+                >Grit &amp; Modulation</span
+              >
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-[11px] text-slateCold/80">
+                <span>Tape Distortion</span>
+                <span id="fxDistortionVal" class="font-mono">0%</span>
+              </div>
+              <input
+                id="fxDistortion"
+                type="range"
+                min="0"
+                max="100"
+                value="0"
+                class="w-full accent-crimson"
+              />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div class="space-y-1">
+                <div class="flex justify-between text-[11px] text-slateCold/80">
+                  <span>Tremolo</span>
+                  <span id="fxTremoloVal" class="font-mono">0%</span>
+                </div>
+                <input
+                  id="fxTremolo"
+                  type="range"
+                  min="0"
+                  max="100"
+                  value="0"
+                  class="w-full accent-crimson"
+                />
+              </div>
+              <div class="space-y-1">
+                <div class="flex justify-between text-[11px] text-slateCold/80">
+                  <span>Sub-Bass</span>
+                  <span id="fxBassBoostVal" class="font-mono">+0 dB</span>
+                </div>
+                <input
+                  id="fxBassBoost"
+                  type="range"
+                  min="0"
+                  max="12"
+                  step="1"
+                  value="0"
+                  class="w-full accent-crimson"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <!-- WAV AUDIO EXPORT PANEL -->
       <section class="bg-surface border border-white/10 rounded-2xl p-5 sm:p-6">
@@ -557,7 +823,22 @@
               >
                 60s
               </button>
+              <button
+                data-dur="120"
+                class="dur-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slateCold hover:text-white cursor-pointer transition"
+              >
+                120s
+              </button>
             </div>
+
+            <!-- Custom filename -->
+            <input
+              id="exportFilename"
+              type="text"
+              value="spooky-horror-mix"
+              placeholder="Filename"
+              class="bg-surfaceElevated border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-slateCold/40 w-36 focus:outline-none focus:border-crimson"
+            />
 
             <!-- Random scare SFX toggle -->
             <label
@@ -620,6 +901,11 @@
             Click here if download did not start automatically
           </a>
         </div>
+        <audio
+          id="exportPreviewAudio"
+          controls
+          class="hidden w-full mt-3 h-9 rounded-lg"
+        ></audio>
       </section>
 
       <footer class="text-center text-[11px] text-slateCold/40 pb-4">
@@ -760,6 +1046,17 @@
           heartbeatBpm: 62,
           exportDuration: 10,
           layers: {},
+          fx: {
+            filterMode: "off",
+            filterFreq: 1200,
+            filterQ: 1.2,
+            delayMix: 0,
+            delayTime: 0.32,
+            delayFeedback: 0.38,
+            distortion: 0,
+            tremolo: 0,
+            bassBoost: 0,
+          },
         };
 
         LAYERS_CONFIG.forEach((l) => {
@@ -778,6 +1075,7 @@
         let analyserR = null;
         let splitter = null;
         let mixBus = null;
+        let fxNodes = null;
         let ambientNodes = null;
         let activeTimers = [];
         let rafId = null;
@@ -831,6 +1129,128 @@
           return ir;
         }
 
+        function makeDistortionCurve(amount) {
+          const nSamples = 44100;
+          const curve = new Float32Array(nSamples);
+          const k = amount * 120;
+          for (let i = 0; i < nSamples; i++) {
+            const x = (i * 2) / nSamples - 1;
+            curve[i] =
+              k === 0
+                ? x
+                : ((3 + k) * x * 20 * (Math.PI / 180)) /
+                  (Math.PI + k * Math.abs(x));
+          }
+          return curve;
+        }
+
+        function buildMasterFxChain(ctx, inputNode, outputNode) {
+          // 1. Sub-Bass Low-Shelf
+          const bassShelf = ctx.createBiquadFilter();
+          bassShelf.type = "lowshelf";
+          bassShelf.frequency.value = 95;
+          bassShelf.gain.value = state.fx.bassBoost;
+
+          // 2. Master Filter (LPF / HPF / BPF / Bypass)
+          const filter = ctx.createBiquadFilter();
+          if (state.fx.filterMode === "off") {
+            filter.type = "allpass";
+          } else {
+            filter.type = state.fx.filterMode;
+          }
+          filter.frequency.value = state.fx.filterFreq;
+          filter.Q.value = state.fx.filterQ;
+
+          // 3. Tape Distortion (WaveShaper)
+          const shaper = ctx.createWaveShaper();
+          shaper.oversample = "2x";
+          shaper.curve = makeDistortionCurve(state.fx.distortion);
+
+          // 4. Tremolo (AM)
+          const tremoloGain = ctx.createGain();
+          tremoloGain.gain.value = 1 - state.fx.tremolo * 0.45;
+          const tremoloLfo = ctx.createOscillator();
+          tremoloLfo.type = "sine";
+          tremoloLfo.frequency.value = 3.8;
+          const tremoloDepth = ctx.createGain();
+          tremoloDepth.gain.value = state.fx.tremolo * 0.45;
+          tremoloLfo.connect(tremoloDepth);
+          tremoloDepth.connect(tremoloGain.gain);
+          tremoloLfo.start(0);
+
+          // 5. Haunted Echo / Delay
+          const delayDry = ctx.createGain();
+          const delayWet = ctx.createGain();
+          const delayNode = ctx.createDelay(1.5);
+          const delayFeedback = ctx.createGain();
+          delayNode.delayTime.value = state.fx.delayTime;
+          delayFeedback.gain.value = state.fx.delayFeedback;
+          delayDry.gain.value = 1;
+          delayWet.gain.value = state.fx.delayMix;
+
+          inputNode.connect(bassShelf);
+          bassShelf.connect(filter);
+          filter.connect(shaper);
+          shaper.connect(tremoloGain);
+
+          tremoloGain.connect(delayDry);
+          tremoloGain.connect(delayNode);
+          delayNode.connect(delayFeedback);
+          delayFeedback.connect(delayNode);
+          delayNode.connect(delayWet);
+
+          delayDry.connect(outputNode);
+          delayWet.connect(outputNode);
+
+          return {
+            bassShelf,
+            filter,
+            shaper,
+            tremoloGain,
+            tremoloDepth,
+            delayDry,
+            delayWet,
+            delayNode,
+            delayFeedback,
+          };
+        }
+
+        function updateMasterFx() {
+          if (!fxNodes || !audioCtx) return;
+          const now = audioCtx.currentTime;
+          fxNodes.bassShelf.gain.setTargetAtTime(state.fx.bassBoost, now, 0.04);
+          fxNodes.filter.type =
+            state.fx.filterMode === "off" ? "allpass" : state.fx.filterMode;
+          fxNodes.filter.frequency.setTargetAtTime(
+            state.fx.filterFreq,
+            now,
+            0.04,
+          );
+          fxNodes.filter.Q.setTargetAtTime(state.fx.filterQ, now, 0.04);
+          fxNodes.shaper.curve = makeDistortionCurve(state.fx.distortion);
+          fxNodes.tremoloGain.gain.setTargetAtTime(
+            1 - state.fx.tremolo * 0.45,
+            now,
+            0.04,
+          );
+          fxNodes.tremoloDepth.gain.setTargetAtTime(
+            state.fx.tremolo * 0.45,
+            now,
+            0.04,
+          );
+          fxNodes.delayNode.delayTime.setTargetAtTime(
+            state.fx.delayTime,
+            now,
+            0.05,
+          );
+          fxNodes.delayFeedback.gain.setTargetAtTime(
+            state.fx.delayFeedback,
+            now,
+            0.04,
+          );
+          fxNodes.delayWet.gain.setTargetAtTime(state.fx.delayMix, now, 0.04);
+        }
+
         function ensureAudioContext() {
           if (!audioCtx) {
             const AudioContextClass =
@@ -860,8 +1280,11 @@
             analyserL.fftSize = 1024;
             analyserR.fftSize = 1024;
 
-            mixBus.connect(dryGain);
-            mixBus.connect(convolver);
+            const fxBus = audioCtx.createGain();
+            fxNodes = buildMasterFxChain(audioCtx, mixBus, fxBus);
+
+            fxBus.connect(dryGain);
+            fxBus.connect(convolver);
             convolver.connect(wetGain);
 
             dryGain.connect(compressor);
@@ -1520,6 +1943,87 @@
             brass.start(t);
             sub.stop(t + 2.6);
             brass.stop(t + 2.6);
+          } else if (type === "banshee") {
+            const osc1 = ctx.createOscillator();
+            const osc2 = ctx.createOscillator();
+            const lfo = ctx.createOscillator();
+            const lfoGain = ctx.createGain();
+            const bpf = ctx.createBiquadFilter();
+            const g = ctx.createGain();
+
+            osc1.type = "sawtooth";
+            osc2.type = "sine";
+            osc1.frequency.setValueAtTime(680, t);
+            osc1.frequency.exponentialRampToValueAtTime(1450, t + 0.35);
+            osc1.frequency.exponentialRampToValueAtTime(420, t + 1.8);
+            osc2.frequency.setValueAtTime(1360, t);
+            osc2.frequency.exponentialRampToValueAtTime(790, t + 1.8);
+
+            lfo.frequency.value = 14;
+            lfoGain.gain.value = 45;
+            lfo.connect(lfoGain);
+            lfoGain.connect(osc1.frequency);
+
+            bpf.type = "bandpass";
+            bpf.frequency.value = 1200;
+            bpf.Q.value = 2.8;
+
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(0.45, t + 0.12);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 1.85);
+
+            osc1.connect(bpf);
+            osc2.connect(bpf);
+            bpf.connect(g);
+            g.connect(dest);
+
+            osc1.start(t);
+            osc2.start(t);
+            lfo.start(t);
+            osc1.stop(t + 1.9);
+            osc2.stop(t + 1.9);
+            lfo.stop(t + 1.9);
+          } else if (type === "thunder") {
+            const noise = ctx.createBufferSource();
+            noise.buffer = createNoiseBuffer(ctx, 3.5, "brown");
+            const lpf = ctx.createBiquadFilter();
+            lpf.type = "lowpass";
+            lpf.frequency.setValueAtTime(2400, t);
+            lpf.frequency.exponentialRampToValueAtTime(140, t + 2.8);
+
+            const g = ctx.createGain();
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(0.95, t + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.28, t + 0.45);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 3.2);
+
+            noise.connect(lpf);
+            lpf.connect(g);
+            g.connect(dest);
+            noise.start(t);
+            noise.stop(t + 3.3);
+
+            if (typeof document !== "undefined" && ctx === audioCtx) {
+              document.body.classList.remove("lightning-flash");
+              void document.body.offsetWidth;
+              document.body.classList.add("lightning-flash");
+            }
+          } else if (type === "musicbox") {
+            const notes = [880, 1046.5, 932.3, 659.25, 622.25];
+            notes.forEach((freq, idx) => {
+              const nt = t + idx * 0.34;
+              const osc = ctx.createOscillator();
+              const g = ctx.createGain();
+              osc.type = "sine";
+              osc.frequency.setValueAtTime(freq * (1 - idx * 0.012), nt);
+              g.gain.setValueAtTime(0.0001, nt);
+              g.gain.exponentialRampToValueAtTime(0.28, nt + 0.01);
+              g.gain.exponentialRampToValueAtTime(0.0001, nt + 0.9);
+              osc.connect(g);
+              g.connect(dest);
+              osc.start(nt);
+              osc.stop(nt + 0.95);
+            });
           }
         }
 
@@ -1623,8 +2127,11 @@
             offDry.gain.value = 1 - state.reverbWet * 0.45;
             offWet.gain.value = state.reverbWet * 0.9;
 
-            offMix.connect(offDry);
-            offMix.connect(offConv);
+            const offFxBus = offlineCtx.createGain();
+            buildMasterFxChain(offlineCtx, offMix, offFxBus);
+
+            offFxBus.connect(offDry);
+            offFxBus.connect(offConv);
             offConv.connect(offWet);
             offDry.connect(offComp);
             offWet.connect(offComp);
@@ -1690,11 +2197,23 @@
             const renderedBuffer = await offlineCtx.startRendering();
             const wavBlob = encodeWAV(renderedBuffer);
             const url = URL.createObjectURL(wavBlob);
-            const filename = `spooky-horror-mix-${duration}s.wav`;
+            const rawName = (
+              document.getElementById("exportFilename").value ||
+              "spooky-horror-mix"
+            )
+              .trim()
+              .replace(/[^a-zA-Z0-9_-]+/g, "-");
+            const filename = `${rawName || "spooky-horror-mix"}-${duration}s.wav`;
 
             fallbackLink.href = url;
             fallbackLink.download = filename;
             fallbackLink.classList.remove("hidden");
+
+            const previewAudio = document.getElementById("exportPreviewAudio");
+            if (previewAudio) {
+              previewAudio.src = url;
+              previewAudio.classList.remove("hidden");
+            }
 
             // Auto-trigger download
             const a = document.createElement("a");
@@ -2065,6 +2584,124 @@
         document
           .getElementById("exportWavBtn")
           .addEventListener("click", exportWavMix);
+
+        // Wire Master FX Rack
+        const fxBindings = [
+          {
+            id: "fxFilterMode",
+            event: "change",
+            apply: (v) => {
+              state.fx.filterMode = v;
+            },
+          },
+          {
+            id: "fxFilterFreq",
+            event: "input",
+            apply: (v) => {
+              state.fx.filterFreq = Number(v);
+              document.getElementById("fxFilterFreqVal").textContent =
+                `${v} Hz`;
+            },
+          },
+          {
+            id: "fxFilterQ",
+            event: "input",
+            apply: (v) => {
+              state.fx.filterQ = Number(v);
+              document.getElementById("fxFilterQVal").textContent = v;
+            },
+          },
+          {
+            id: "fxDelayMix",
+            event: "input",
+            apply: (v) => {
+              state.fx.delayMix = Number(v) / 100;
+              document.getElementById("fxDelayMixVal").textContent = `${v}%`;
+            },
+          },
+          {
+            id: "fxDelayTime",
+            event: "input",
+            apply: (v) => {
+              state.fx.delayTime = Number(v) / 1000;
+              document.getElementById("fxDelayTimeVal").textContent = `${v}ms`;
+            },
+          },
+          {
+            id: "fxDelayFb",
+            event: "input",
+            apply: (v) => {
+              state.fx.delayFeedback = Number(v) / 100;
+              document.getElementById("fxDelayFbVal").textContent = `${v}%`;
+            },
+          },
+          {
+            id: "fxDistortion",
+            event: "input",
+            apply: (v) => {
+              state.fx.distortion = Number(v) / 100;
+              document.getElementById("fxDistortionVal").textContent = `${v}%`;
+            },
+          },
+          {
+            id: "fxTremolo",
+            event: "input",
+            apply: (v) => {
+              state.fx.tremolo = Number(v) / 100;
+              document.getElementById("fxTremoloVal").textContent = `${v}%`;
+            },
+          },
+          {
+            id: "fxBassBoost",
+            event: "input",
+            apply: (v) => {
+              state.fx.bassBoost = Number(v);
+              document.getElementById("fxBassBoostVal").textContent =
+                `+${v} dB`;
+            },
+          },
+        ];
+
+        fxBindings.forEach(({ id, event, apply }) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.addEventListener(event, (e) => {
+            apply(e.target.value);
+            updateMasterFx();
+          });
+        });
+
+        document.getElementById("resetFxBtn").addEventListener("click", () => {
+          state.fx = {
+            filterMode: "off",
+            filterFreq: 1200,
+            filterQ: 1.2,
+            delayMix: 0,
+            delayTime: 0.32,
+            delayFeedback: 0.38,
+            distortion: 0,
+            tremolo: 0,
+            bassBoost: 0,
+          };
+          document.getElementById("fxFilterMode").value = "off";
+          document.getElementById("fxFilterFreq").value = 1200;
+          document.getElementById("fxFilterFreqVal").textContent = "1200 Hz";
+          document.getElementById("fxFilterQ").value = 1.2;
+          document.getElementById("fxFilterQVal").textContent = "1.2";
+          document.getElementById("fxDelayMix").value = 0;
+          document.getElementById("fxDelayMixVal").textContent = "0%";
+          document.getElementById("fxDelayTime").value = 320;
+          document.getElementById("fxDelayTimeVal").textContent = "320ms";
+          document.getElementById("fxDelayFb").value = 38;
+          document.getElementById("fxDelayFbVal").textContent = "38%";
+          document.getElementById("fxDistortion").value = 0;
+          document.getElementById("fxDistortionVal").textContent = "0%";
+          document.getElementById("fxTremolo").value = 0;
+          document.getElementById("fxTremoloVal").textContent = "0%";
+          document.getElementById("fxBassBoost").value = 0;
+          document.getElementById("fxBassBoostVal").textContent = "+0 dB";
+          updateMasterFx();
+        });
 
         // Initial render
         renderLayersGrid();
